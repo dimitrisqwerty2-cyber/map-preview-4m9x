@@ -30,7 +30,7 @@ const mixv=(a,b,t)=>({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),z:mix(a.z,b.z,t)});
 /* ---- camera ---- */
 let W,H,R,phone;const PR=122;                               // PR: the strip on the right that belongs to the stage pills
 function frame(y,ct){   // the part of the screen the text leaves free
-  if(phone)return[24,y==='over'?100:62,W-24,Math.max(H*.26,(ct||H*.47)-14)];
+  if(phone)return[24,y==='over'?58:30,W-24,Math.max(H*.26,(ct||H*.47)-14)];
   const l=y==='sec'?Math.min(W*.36,H<=740?420:480)+W*.045+40:Math.min(W*.42,560)+W*.03;return[l,86,W-PR-14,H-(y==='over'||y==='day'||y==='place'?60:128)];
 }
 let cardTop=0;
@@ -245,7 +245,7 @@ function draw(S){
   if(nm){const put=[],near=[],every=ST.concat(MK);every.forEach((s,i)=>{if(S.on[i]>.6)s.p.forEach((c,j)=>{if(j%4===0||j===s.p.length-1)near.push(scr(c[0],c[1]))})});every.forEach((s,i)=>{if(S.on[i]<.6)return;const m=i<NS?s.p[s.p.length>>1]:[(s.box[0]+s.box[2])/2,(s.box[1]+s.box[3])/2],q=scr(m[0],m[1]),day=B[S.near.b].y==='day',b0=s.box,r=scr(b0[2],b0[1]),l=scr(b0[0],b0[3]);
       const f=day?14:phone?11:12,txt=(day||(S.free&&view.z>11))&&!phone?s.no+' \u00b7 '+s.name:phone&&s.no==='Shakedown'?'SD':s.no;g.font=f+'px WB';const wd=g.measureText(txt).width+17,h=f+12;
       const spots=[[r[0]+10,q[1]],[q[0]-wd/2,r[1]-h/2-8],[q[0]-wd/2,l[1]+h/2+8],[l[0]-wd-10,q[1]],[r[0]+10,r[1]-h],[r[0]+10,l[1]+h],[l[0]-wd-10,r[1]-h],[l[0]-wd-10,l[1]+h]];
-      const free=c=>{const e=[c[0]-3,c[1]-h/2-2,c[0]+wd+3,c[1]+h/2+2];return e[0]>(S.free&&!phone?frame('day')[0]-W*.03:4)&&e[2]<W-(phone?4:PR)&&e[1]>50&&!(S.free&&phone&&me.v&&e[1]<104&&e[2]>W-60)&&!put.some(p=>e[0]<p[2]&&e[2]>p[0]&&e[1]<p[3]&&e[3]>p[1])};
+      const free=c=>{const e=[c[0]-3,c[1]-h/2-2,c[0]+wd+3,c[1]+h/2+2];return e[0]>(S.free&&!phone?frame('day')[0]-W*.03:4)&&e[2]<W-(phone?14:PR)&&e[1]>(phone&&scrollY>H*.25?8:50)&&!(S.free&&phone&&me.v&&e[1]<60&&e[2]>W-60)&&!put.some(p=>e[0]<p[2]&&e[2]>p[0]&&e[1]<p[3]&&e[3]>p[1])};
       const c=spots.filter(free).map(c=>[c,near.filter(p=>p[0]>c[0]-6&&p[0]<c[0]+wd+6&&Math.abs(p[1]-c[1])<h/2+6).length]).sort((a,b)=>a[1]-(S.free&&me.v&&s.lab===spots.indexOf(a[0])?4:0)-b[1]+(S.free&&me.v&&s.lab===spots.indexOf(b[0])?4:0)).map(c=>c[0])[0];if(!c)return;s.lab=spots.indexOf(c);const e=tag(c[0],c[1],txt,nm,f);put.push(e);hits.push({r:e,s:i,b:i<NS?null:s.b})})}
   /* spots */
   const here=S.sp!=null?[S.sp]:[];
@@ -375,7 +375,7 @@ cv.addEventListener('mouseleave',()=>{mouse=null;if(look){look=null;dirty=true}i
 spot.addEventListener('mouseenter',()=>{clearTimeout(leave);leave=0},true);spot.addEventListener('mouseleave',()=>{if(open&&!kept&&!(film&&!film.step))letGo()});
 rows.forEach(b=>{b.addEventListener('mouseenter',()=>{if(open&&!coarse&&!phone){from=null;look={s:rowOf(b)};dirty=true}});b.addEventListener('mouseleave',()=>{look=null;dirty=true})});
 $('#zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!open)return;const m=mid();b.dataset.z==='0'?home():zoomBy(+b.dataset.z,m[0],m[1])});
-addEventListener('keydown',e=>{if(open&&e.key==='Escape'){if(hot!=null)letGo();else home()}});
+addEventListener('keydown',e=>{if(open&&!out&&e.key==='Escape'){if(hot!=null)letGo();else home()}});
 function tap(e){if(moved){moved=false;return}const h=under2(e.clientX,e.clientY);if(!h){letGo();if(!phone)sel=null;look=null;return}
   if(h.p!=null){if(film&&!film.step&&hot!==h.p)stop();showSpot(h.p)}else{letGo();if(h.s!=null)showStage(h.s);else flyTo(fit(MK[h.m].box,FY(),12.6,1.5))}}
 /* the grid gets finer as they zoom in */
@@ -397,9 +397,24 @@ function tick(){const now=performance.now(),dt=Math.min(.05,(now-then)/1000);the
     roam(S,now,dt);drawn=S;text(S);draw(S);fade();if(open&&me.v)point()}}
 /* text dissolves as it leaves at the top, clear of the logo and the Stages button */
 const kids=$$('.step').map(s=>s.firstElementChild);
-function fade(){box0.classList.toggle('in',scrollY>H*.25);kids.forEach(c=>{const r=c.getBoundingClientRect();if(r.bottom<-50||r.top>H+50)return;const o=r.top>(phone?40:20)?1:clamp((r.bottom-(phone?90:70))/(phone?110:150));if(c._o!==o){c._o=o;c.style.opacity=o}})}
+function fade(){box0.classList.toggle('in',scrollY>H*.25);kids.forEach(c=>{const r=c.getBoundingClientRect();if(r.bottom<-50||r.top>H+50)return;const o=r.top>(phone?40:20)?1:clamp((r.bottom-(phone?130:70))/(phone?110:150));if(c._o!==o){c._o=o;c.style.opacity=o}})}
 let beatT=0;addEventListener('scroll',()=>{hot=null;kept=false;clearTimeout(beatT);beatT=setTimeout(()=>{dirty=true},60)},{passive:true});
 let lw=0;addEventListener('resize',()=>{if(document.fullscreenElement)return;if(matchMedia('(pointer:coarse)').matches&&innerWidth===lw&&Math.abs(innerHeight-H)<130)return;lw=innerWidth;measure()});   // a phone's address bar sliding away is not a resize
+/* ---- phones: the stages in a panel off the right edge, pulled in by its handle ---- */
+const edge=$('#edge'),shade=$('#shade'),list0=$('#pills');let out=0,pull=null,pulled=0;
+function slide(e){box0.style.setProperty('--e',e);box0.classList.toggle('out',e>0)}
+function panel(o){out=o?1:0;box0.classList.remove('pull');box0.style.setProperty('--e',out);box0.classList.toggle('out',!!out);edge.setAttribute('aria-expanded',!!out);edge.setAttribute('aria-label',out?'Close the stages':'Stages')}
+const hold=(el,e)=>{try{el.setPointerCapture(e.pointerId)}catch(x){}};
+[edge,shade,list0].forEach(el=>{el.addEventListener('dragstart',e=>e.preventDefault());
+  el.addEventListener('pointerdown',e=>{if(!phone||pull||(e.pointerType==='mouse'&&e.button))return;pull={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,lx:e.clientX,v:0,on:false};if(el!==list0)hold(el,e)});   // the list only later: held from the start, its buttons would get no click
+  el.addEventListener('pointermove',e=>{if(!pull||e.pointerId!==pull.id)return;const dx=e.clientX-pull.x;
+    if(!pull.on){if(Math.abs(dx)<7||Math.abs(dx)<Math.abs(e.clientY-pull.y))return;pull.on=true;pull.x+=Math.sign(dx)*7;hold(el,e);box0.classList.add('pull')}
+    const dt=Math.max(1,e.timeStamp-pull.t);pull.v=pull.v*.6+(e.clientX-pull.lx)/dt*.4;pull.t=e.timeStamp;pull.lx=e.clientX;slide(clamp(out-(e.clientX-pull.x)/list0.offsetWidth))});
+  const end=e=>{if(!pull||e.pointerId!==pull.id)return;const p=pull;pull=null;if(!p.on)return;pulled=performance.now();const at=clamp(out-(p.lx-p.x)/list0.offsetWidth);panel(e.type==='pointercancel'?out:Math.abs(p.v)>.35?p.v<0:at>.4)};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)});
+list0.addEventListener('click',e=>{if(!phone)return;if(performance.now()-pulled<350){e.stopPropagation();return}if(e.target.closest('button'))panel(false)},true);
+edge.addEventListener('click',()=>{if(performance.now()-pulled>350)panel(!out)});shade.addEventListener('click',()=>{if(performance.now()-pulled>350)panel(false)});
+addEventListener('keydown',e=>{if(out&&e.key==='Escape')panel(false)});addEventListener('resize',()=>{if(out&&innerWidth>820)panel(false)});
 /* ---- clicks ---- */
 function goto(b){const k=keys.find(k=>k.b===b);if(k)scrollTo({top:k.a+(k.z-k.a)*.2,behavior:calm||Math.abs(k.a-scrollY)>H*2.2?'instant':'smooth'})}
 RT.addEventListener('click',e=>{const t=e.target.closest('[data-goto],[data-go],.play,.shut,.look');if(!t)return;
@@ -408,7 +423,7 @@ RT.addEventListener('click',e=>{const t=e.target.closest('[data-goto],[data-go],
   else start(t)});
 const hit=e=>hits.slice().reverse().find(h=>h.c?Math.hypot(e.clientX-h.c[0],e.clientY-h.c[1])<h.r2:e.clientX>h.r[0]&&e.clientX<h.r[2]&&e.clientY>h.r[1]&&e.clientY<h.r[3]);
 RT.addEventListener('mousemove',e=>{if(open)return;const over=e.target===cv||e.target===box0||e.target.classList.contains('pin')||e.target.classList.contains('step'),h=over?hit(e):null;cv.style.cursor=h?'pointer':'';const n=h&&h.p!=null?h.p:null;if(n!==hot&&!(film&&!film.step)&&!(n==null&&e.target.closest&&e.target.closest('#spot'))){hot=n;dirty=true}});
-RT.addEventListener('click',e=>{if(e.target.closest('button,a,.card,#strip,#pills,header,#spot,#zoom'))return;if(open){tap(e);return}const h=hit(e);if(!h)return;if(h.p!=null){const y=spotY(h.p);if(y!=null)scrollTo({top:y,behavior:calm?'instant':'smooth'});else if(!phone){hot=h.p;dirty=true}}else if(h.b!=null)goto(h.b);else if(h.s<NS)goto(B.findIndex(b=>b.s===h.s&&b.y==='stage'))});
+RT.addEventListener('click',e=>{if(e.target.closest('button,a,.card,#strip,#pills,#shade,header,#spot,#zoom'))return;if(open){tap(e);return}const h=hit(e);if(!h)return;if(h.p!=null){const y=spotY(h.p);if(y!=null)scrollTo({top:y,behavior:calm?'instant':'smooth'});else if(!phone){hot=h.p;dirty=true}}else if(h.b!=null)goto(h.b);else if(h.s<NS)goto(B.findIndex(b=>b.s===h.s&&b.y==='stage'))});
 pc.addEventListener('click',e=>{const s=last&&B[last.b].s;if(s==null)return;const r=pc.getBoundingClientRect(),km=(e.clientX-r.left-6)/(r.width-12)*ST[s].km;
   let best=null;keys.forEach(k=>{const b=B[k.b];if(b.s!==s||b.y!=='sec')return;const a=b.k0,z=b.k1,d=km<a?a-km:km>z?km-z:0,c=d-(z-a>0?.01:0);if(!best||c<best.c)best={c,k,t:kmT(b,km)}});if(best)scrollTo({top:best.k.a+(best.k.z-best.k.a)*best.t,behavior:calm?'instant':'smooth'})});
 $$('.step[data-n]').forEach(s=>{$('.row b',s).textContent=$('.s',s).dataset.tag;$('.row span',s).textContent=$('.s',s).dataset.name});measure();lw=innerWidth;(function loop(){tick();requestAnimationFrame(loop)})();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);addEventListener('load',measure);
