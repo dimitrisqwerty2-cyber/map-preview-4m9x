@@ -113,7 +113,7 @@ function plan(){
   B.forEach(b=>{if(b.p&&!b.legs){b.v0=clear(b.v0,b.p[0]);b.v1=clear(b.v1,b.p[0])}if(!b.legs)return;const l=b.legs;l.forEach(q=>{if(q.p!=null){q.va=clear(q.va,q.p);q.vb=clear(q.vb,q.p)}});
     l.forEach((q,j)=>{if(q.p!=null)return;if(j)q.va=l[j-1].vb;if(l[j+1])q.vb=l[j+1].va});if(l[0].p!=null)b.v0=l[0].va;if(l[l.length-1].p!=null)b.v1=l[l.length-1].vb});
 }
-/* where each stop sits on the page. A long way to the next sentence's place gets a longer scroll, so the route never races */
+/* where each stop sits on the page (phones: more page for the same road, as one swipe goes far there). A long way to the next sentence's place gets a longer scroll, so the route never races */
 const far2=(b,c,per,max)=>b&&c&&b.s!=null&&b.s===c.s?Math.min(max,Math.max(0,c.ka-b.kb-1.5)*per):0;
 const beatsOf=s=>(s.dataset.b!=null?[s]:$$('.s',s)).map(e=>B[+e.dataset.b]),weigh=l=>l.reduce((a,b,j)=>a+b.w+(j?far2(l[j-1],b,.09,.9):0),0);
 function measure(){
@@ -123,7 +123,7 @@ function measure(){
   keys=[];
   $$('.step').forEach((s,i,l)=>{const c=s.firstElementChild,n=+s.dataset.n||1,h=c.offsetHeight,hero=s.classList.contains('hero');
     const top=hero?0:phone?H-h-72:Math.min(Math.max(70,(H-h)/2-(s.classList.contains('day')?0:24)),H-h-(s.classList.contains('day')?24:104));   // text taller than the screen is read on its way up, then holds
-    const mine=beatsOf(s),w=weigh(mine),next=l[i+1]&&beatsOf(l[i+1])[0],add=far2(mine[mine.length-1],next,.075,.65);s.style.marginBottom=add?((phone?.4:.36)+add)*H+'px':'';const hold=hero?0:(w>1.01?w*H*(phone?.4:.36):H*.22);
+    const mine=beatsOf(s),w=weigh(mine),next=l[i+1]&&beatsOf(l[i+1])[0],add=far2(mine[mine.length-1],next,.075,.65);s.style.marginBottom=add?((phone?.5+add*1.35:.36+add))*H+'px':'';const hold=hero?0:(w>1.01?w*H*(phone?.54:.36):H*(phone?.3:.22));
     if(!hero){s.style.setProperty('--top',top+'px');s.style.height=h+hold+'px'}});
   const sy=scrollY;                                   // read after the heights are set: the browser may have shifted the page
   $$('.step').forEach(s=>{const c=s.firstElementChild,ids=s.dataset.b!=null?[s]:$$('.s',s),h=c.offsetHeight,hero=s.classList.contains('hero'),top=parseFloat(s.style.getPropertyValue('--top'))||0;
