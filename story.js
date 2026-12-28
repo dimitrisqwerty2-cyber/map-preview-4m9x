@@ -397,7 +397,7 @@ function tick(){const now=performance.now(),dt=Math.min(.05,(now-then)/1000);the
     if(fly){const t=clamp((now-fly.t0)/1200),e=ease(t);if(t>=1){fly=null;dirty=true}else{if(t<.75)moving=3;S.v=glide(fly.v,S.v,e);S.on=S.on.map((o,j)=>mix(fly.on[j],o,e));S.run=Object.assign({},fly.run,S.run);S.sa*=clamp(t*4-3);S.op*=clamp(t*4-3);S.fly={b:fly.b,e}}}
     roam(S,now,dt);drawn=S;text(S);draw(S);fade();if(open&&me.v)point()}}
 /* what the stage list is for: shown once, for a few seconds or until it is used */
-let told=0,tipT=0;function tip(on){told=1;clearTimeout(tipT);box0.classList.toggle('tip',!!on);if(on)tipT=setTimeout(tip,8000)}
+let told=0,tipT=0;function tip(on){told=1;clearTimeout(tipT);box0.classList.toggle('tip',!!on);if(on)tipT=setTimeout(tip,5000)}
 /* text dissolves as it leaves at the top, clear of the logo and the Stages button */
 const kids=$$('.step').map(s=>s.firstElementChild);
 function fade(){box0.classList.toggle('in',scrollY>H*.25);if(told===0&&scrollY>H*.25)tip(1);kids.forEach(c=>{const r=c.getBoundingClientRect();if(r.bottom<-50||r.top>H+50)return;const o=r.top>(phone?40:20)?1:clamp((r.bottom-(phone?130:70))/(phone?110:150));if(c._o!==o){c._o=o;c.style.opacity=o}})}
