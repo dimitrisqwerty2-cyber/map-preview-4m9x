@@ -270,9 +270,10 @@ const free2=S=>{const p=hot!=null?D.pois[hot]:null,km=p?p.km:look&&look.km!=null
 let film=null;
 function stop(){if(!film)return;const f=film;film=null;$$('.yt,.shut',f.pic).forEach(e=>e.remove());if(f.own)f.pic.remove();f.card.classList.remove('film');if(f.step)f.step.style.setProperty('--top',f.top);dirty=true}
 function start(t){stop();const card=t.closest('.card,.sc'),step=t.closest('.step'),look=t.dataset.g;let pic=$('.pic',card);const own=!pic;if(own){card.insertAdjacentHTML('afterbegin','<div class="pic"></div>');pic=card.firstElementChild}film={pic,card,step,own,top:step&&step.style.getPropertyValue('--top')};
-  pic.insertAdjacentHTML('beforeend','<div class="yt"><iframe allow="autoplay;encrypted-media;fullscreen;picture-in-picture;gyroscope;accelerometer" allowfullscreen></iframe></div><button class="shut">Close '+(look?t.dataset.n:'video')+'</button>');const fr=$('iframe',pic);fr.title=look?t.dataset.n:'Video';fr.src=look||'https://www.youtube.com/embed/'+t.dataset.v+'?autoplay=1&rel=0&playsinline=1';
+  pic.insertAdjacentHTML('beforeend','<div class="yt"><iframe allow="autoplay;encrypted-media;fullscreen;picture-in-picture;gyroscope;accelerometer" allowfullscreen></iframe></div><button class="shut">Close '+(look?t.dataset.n:'video')+'</button>');const fr=$('iframe',pic);fr.title=look?t.dataset.n:'Video';fr.src=look||'https://www.youtube.com/embed/'+t.dataset.v+'?autoplay=1&rel=0&playsinline=1'+(t.dataset.t?'&start='+t.dataset.t:'');
   card.classList.add('film');if(step){const h=card.offsetHeight;step.style.setProperty('--top',(phone?H-h-72:Math.min(Math.max(64,(H-h)/2-24),H-h-104))+'px')}dirty=true}
-const thumb=(v,src)=>'<div class="pic"><img src="'+src+'" alt="">'+(v?'<button class="play" data-v="'+v+'" aria-label="Play the video"><i></i></button>':'')+'</div>';
+const from0=u=>{const m=u.match(/[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)?/);return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0};   // a link's start time, in seconds
+const thumb=(v,src,t)=>'<div class="pic"><img src="'+src+'" alt="">'+(v?'<button class="play" data-v="'+v+'"'+(t?' data-t="'+t+'"':'')+' aria-label="Play the video"><i></i></button>':'')+'</div>';
 /* ---- the photo card on a crash, jump or watersplash ---- */
 const pinSvg=k=>{const i=D.icons[k]||D.icons.spot;return'<svg viewBox="0 0 24 24" fill="none" stroke="'+i.color+'" color="'+i.color+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+i.path+'</svg>'};
 let shown=null,hid=null;
@@ -281,7 +282,7 @@ function callout(S,here){
   const sc=S.free?stageCard():null,i=sc!=null?1000+sc:hot!=null?hot:here.length?here[0]:null,p=sc!=null?TOLD[sc]:i!=null&&D.pois[i],a=!p?0:hot!=null||sc!=null?1:S.sa,own=phone&&B[S.near.b].p&&!B[S.near.b].legs;
   if(!p||own||(phone&&hot!=null&&!S.free)){if(film&&!film.step)stop();under(null,0);spot.style.opacity=0;spot.classList.remove('live');return}
   if(shown!==i){if(film&&!film.step)stop();shown=i;const v=(p.video.match(/(?:embed\/|v=|youtu\.be\/)([\w-]{11})/)||[])[1];$('.sc',spot).innerHTML='<div class="tx"><b class="t"></b><span class="d"></span><div class="row"><span><i class="pi">'+(pinSvg(p.i))+'</i>'+((D.icons[p.i]||{}).label||'Spot')+'</span><b>'+p.km.toFixed(1)+' km</b></div></div>';$('.t',spot).textContent=p.t;$('.d',spot).textContent=p.d;if(sc!=null)$('.row',spot).innerHTML='<span>Click to zoom in</span><b>'+(ST[sc].akm||p.km.toFixed(2))+' km</b>';
-    if(p.photo||v)$('.sc',spot).insertAdjacentHTML('afterbegin',thumb(v,p.photo?D.shots[p.photo]:'https://i.ytimg.com/vi/'+v+'/hqdefault.jpg'));
+    if(p.photo||v)$('.sc',spot).insertAdjacentHTML('afterbegin',thumb(v,p.photo?D.shots[p.photo]:'https://i.ytimg.com/vi/'+v+'/hqdefault.jpg',from0(p.video)));
     if(p.g){const b=document.createElement('button'),n=/svembed|!6m\d/.test(p.g)?'Street View':'Google Maps';b.className='look';b.dataset.g=p.g;b.dataset.n=n;b.innerHTML='<b>'+n+'</b>';
       if(p.gs){b.classList.add('th');b.insertAdjacentHTML('afterbegin','<img alt="" src="'+D.shots[p.gs]+'">')}
       if(p.gs&&!p.photo&&!v){$('.sc',spot).insertAdjacentHTML('afterbegin','<div class="pic"></div>');$('.pic',spot).append(b)}else $('.tx',spot).append(b)}}
@@ -395,15 +396,17 @@ function tick(){const now=performance.now(),dt=Math.min(.05,(now-then)/1000);the
   if((dirty||fly)&&host.getBoundingClientRect().bottom>0){dirty=false;const S=stateAt(pos);
     if(fly){const t=clamp((now-fly.t0)/1200),e=ease(t);if(t>=1){fly=null;dirty=true}else{if(t<.75)moving=3;S.v=glide(fly.v,S.v,e);S.on=S.on.map((o,j)=>mix(fly.on[j],o,e));S.run=Object.assign({},fly.run,S.run);S.sa*=clamp(t*4-3);S.op*=clamp(t*4-3);S.fly={b:fly.b,e}}}
     roam(S,now,dt);drawn=S;text(S);draw(S);fade();if(open&&me.v)point()}}
+/* what the stage list is for: shown once, for a few seconds or until it is used */
+let told=0,tipT=0;function tip(on){told=1;clearTimeout(tipT);box0.classList.toggle('tip',!!on);if(on)tipT=setTimeout(tip,8000)}
 /* text dissolves as it leaves at the top, clear of the logo and the Stages button */
 const kids=$$('.step').map(s=>s.firstElementChild);
-function fade(){box0.classList.toggle('in',scrollY>H*.25);kids.forEach(c=>{const r=c.getBoundingClientRect();if(r.bottom<-50||r.top>H+50)return;const o=r.top>(phone?40:20)?1:clamp((r.bottom-(phone?130:70))/(phone?110:150));if(c._o!==o){c._o=o;c.style.opacity=o}})}
+function fade(){box0.classList.toggle('in',scrollY>H*.25);if(told===0&&scrollY>H*.25)tip(1);kids.forEach(c=>{const r=c.getBoundingClientRect();if(r.bottom<-50||r.top>H+50)return;const o=r.top>(phone?40:20)?1:clamp((r.bottom-(phone?130:70))/(phone?110:150));if(c._o!==o){c._o=o;c.style.opacity=o}})}
 let beatT=0;addEventListener('scroll',()=>{hot=null;kept=false;clearTimeout(beatT);beatT=setTimeout(()=>{dirty=true},60)},{passive:true});
 let lw=0;addEventListener('resize',()=>{if(document.fullscreenElement)return;if(matchMedia('(pointer:coarse)').matches&&innerWidth===lw&&Math.abs(innerHeight-H)<130)return;lw=innerWidth;measure()});   // a phone's address bar sliding away is not a resize
 /* ---- phones: the stages in a panel off the right edge, pulled in by its handle ---- */
 const edge=$('#edge'),shade=$('#shade'),list0=$('#pills');let out=0,pull=null,pulled=0;
 function slide(e){box0.style.setProperty('--e',e);box0.classList.toggle('out',e>0)}
-function panel(o){out=o?1:0;box0.classList.remove('pull');box0.style.setProperty('--e',out);box0.classList.toggle('out',!!out);edge.setAttribute('aria-expanded',!!out);edge.setAttribute('aria-label',out?'Close the stages':'Stages')}
+function panel(o){if(o)tip(0);out=o?1:0;box0.classList.remove('pull');box0.style.setProperty('--e',out);box0.classList.toggle('out',!!out);edge.setAttribute('aria-expanded',!!out);edge.setAttribute('aria-label',out?'Close the stages':'Stages')}
 const hold=(el,e)=>{try{el.setPointerCapture(e.pointerId)}catch(x){}};
 [edge,shade,list0].forEach(el=>{el.addEventListener('dragstart',e=>e.preventDefault());
   el.addEventListener('pointerdown',e=>{if(!phone||pull||(e.pointerType==='mouse'&&e.button))return;pull={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,lx:e.clientX,v:0,on:false};if(el!==list0)hold(el,e)});   // the list only later: held from the start, its buttons would get no click
@@ -417,9 +420,11 @@ edge.addEventListener('click',()=>{if(performance.now()-pulled>350)panel(!out)})
 addEventListener('keydown',e=>{if(out&&e.key==='Escape')panel(false)});addEventListener('resize',()=>{if(out&&innerWidth>820)panel(false)});
 /* ---- clicks ---- */
 function goto(b){const k=keys.find(k=>k.b===b);if(k)scrollTo({top:k.a+(k.z-k.a)*.2,behavior:calm||Math.abs(k.a-scrollY)>H*2.2?'instant':'smooth'})}
-RT.addEventListener('click',e=>{const t=e.target.closest('[data-goto],[data-go],.play,.shut,.look');if(!t)return;
+RT.addEventListener('click',e=>{const t=e.target.closest('[data-goto],[data-go],.play,.shut,.look,.cue,#tip');if(!t)return;
+  if(t.classList.contains('cue')){const k=keys[1];if(k)scrollTo({top:k.a+(k.z-k.a)*.2,behavior:calm?'instant':'smooth'});return}
+  if(t.id==='tip'){tip(0);if(phone)panel(true);return}if(t.closest('#pills'))tip(0);
   if(t.dataset.goto)goto(+t.dataset.goto);else if(t.dataset.go){const i=+t.dataset.go.slice(1);goto(B.findIndex(b=>b.s===i&&b.y==='stage'))}
-  else if(t.classList.contains('shut'))stop();else if(t.classList.contains('look'))start(t);else if(!/^https?:$/.test(location.protocol))open('https://www.youtube.com/watch?v='+t.dataset.v,'_blank','noopener');   // YouTube refuses to play inside a page opened from disk
+  else if(t.classList.contains('shut'))stop();else if(t.classList.contains('look'))start(t);else if(!/^https?:$/.test(location.protocol))open('https://www.youtube.com/watch?v='+t.dataset.v+(t.dataset.t?'&t='+t.dataset.t:''),'_blank','noopener');   // YouTube refuses to play inside a page opened from disk
   else start(t)});
 const hit=e=>hits.slice().reverse().find(h=>h.c?Math.hypot(e.clientX-h.c[0],e.clientY-h.c[1])<h.r2:e.clientX>h.r[0]&&e.clientX<h.r[2]&&e.clientY>h.r[1]&&e.clientY<h.r[3]);
 RT.addEventListener('mousemove',e=>{if(open)return;const over=e.target===cv||e.target===box0||e.target.classList.contains('pin')||e.target.classList.contains('step'),h=over?hit(e):null;cv.style.cursor=h?'pointer':'';const n=h&&h.p!=null?h.p:null;if(n!==hot&&!(film&&!film.step)&&!(n==null&&e.target.closest&&e.target.closest('#spot'))){hot=n;dirty=true}});
